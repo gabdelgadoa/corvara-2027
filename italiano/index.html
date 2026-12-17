@@ -240,7 +240,7 @@ function colorWords(target,ok){
 function verdict(s){return s>=90?['g','Perfetto! 🎉']:s>=70?['g','Molto bene! 👏']:s>=50?['m','Quasi… otra vez 💪']:['b','Riprova — escucha y repite 🔁']}
 
 // ---------- Navegación ----------
-let route={v:'home'};
+let route={v:'home'},resumed=false;
 function go(r){stopListen();if(synth)synth.cancel();route=r;render();scrollTo(0,0)}
 window.addEventListener('popstate',()=>{});
 
@@ -298,7 +298,7 @@ function modeLearn(stage,list,s,onDone){
   wire(stage,{play:()=>say(p.it),slow:()=>slow(p.it),mic:()=>speakCheck(stage,p),
     prev:()=>{route.i=(i-1+list.length)%list.length;modeLearn(stage,list,s,onDone)},
     next:()=>{if(!S.p[p.id])mark(p.id,true);if(onDone&&i===list.length-1)return onDone();route.i=i+1;modeLearn(stage,list,s,onDone)}});
-  if(S.set.auto)say(p.it);
+  if(S.set.auto&&!resumed)say(p.it);
 }
 
 // Comprobación de voz común
@@ -346,7 +346,7 @@ function modeListen(stage,list,s,onDone,pool){
     say(p.it);
   });
   wire(stage,{play:()=>say(p.it),slow:()=>slow(p.it),next:()=>{if(onDone&&i===list.length-1)return onDone();route.i=i+1;modeListen(stage,list,s,onDone,pool)}});
-  setTimeout(()=>say(p.it),250);
+  if(!resumed)setTimeout(()=>say(p.it),250);
 }
 
 // Hablar: ve el español, dilo en italiano
@@ -509,10 +509,12 @@ document.addEventListener('click',e=>{
   if(!e.target.closest('[data-reset]'))return;
   stopListen();if(synth)synth.cancel();
   const r=Object.assign({},route);if(r.q)r.q=r.q.map(x=>[x.p.id,x.m]);
-  sessionStorage.setItem('parla-resume',JSON.stringify(r));location.reload();
+  sessionStorage.setItem('parla-resume',JSON.stringify(r));location.replace(location.pathname+'?r='+Date.now());
 });
 try{const r=JSON.parse(sessionStorage.getItem('parla-resume')||'null');sessionStorage.removeItem('parla-resume');
-  if(r){if(r.q)r.q=r.q.map(([id,m])=>({p:byId[id],m})).filter(x=>x.p);route=r}}catch(e){}
+  if(r){if(r.q)r.q=r.q.map(([id,m])=>({p:byId[id],m})).filter(x=>x.p);route=r;resumed=true}}catch(e){}
+if(location.search)history.replaceState(null,'',location.pathname);
+document.addEventListener('pointerdown',()=>{resumed=false},{once:true,capture:true});
 render();
 if(route.v!=='home')setTimeout(()=>{const h=document.getElementById('hint');if(h)h.textContent='Micrófono reiniciado ✅ Toca y habla'},50);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
