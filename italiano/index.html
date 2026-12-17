@@ -89,12 +89,21 @@ select{padding:8px;border-radius:10px;border:1px solid var(--line);background:va
 .small{font-size:14px;color:var(--mute)}
 .rst{display:block;margin:4px auto 0;font-size:13px;color:var(--mute);text-decoration:underline;padding:6px}
 .dict{width:100%;margin-top:14px;font:20px/1.35 Inter,system-ui,sans-serif;padding:12px;border-radius:12px;border:2px solid var(--terra);background:var(--card);color:var(--ink);resize:none}
+.story-row{display:flex;width:100%;align-items:center;gap:12px;text-align:left;margin:10px 0}.story-row .e{font-size:28px}.story-row .t{flex:1}.story-row .t b{display:block;font-family:Fraunces,serif;font-size:18px}.story-row .t span{color:var(--mute);font-size:14px}
+.badge{min-width:44px;text-align:center;font-weight:600;color:var(--mute)}.badge.ok{color:var(--ok)}
+.story{margin-top:8px}.sent{margin:0;padding:10px 4px;border-top:1px solid var(--line);cursor:pointer}.sent:first-child{border-top:0}
+.si{font-family:Fraunces,serif;font-size:20px;line-height:1.4}.se{display:block;color:var(--mute);font-size:15px;margin-top:4px}.se[hidden]{display:none}
+.qz{margin:6px 0 18px}.ideas{list-style:none;padding:0;margin:6px 0}.ideas li{padding:6px 0;border-top:1px solid var(--line)}.ideas li:first-child{border-top:0}
+.fbk{margin-top:14px;padding:12px;border-radius:12px;background:var(--bg)}.fbk h3,#fb h3{font-size:18px;margin:14px 0 4px}.fbk h3{margin-top:0}
+details summary{cursor:pointer;padding:8px 0}
 .hf{font-size:15px;color:var(--mute);min-height:24px;text-align:center;margin-top:10px}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script src="data.js"></script>
+<script src="stories.js"></script>
+<script src="read.js"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
@@ -257,6 +266,8 @@ function render(){
   if(v==='review')return renderReview();
   if(v==='settings')return renderSettings();
   if(v==='sounds')return renderSounds();
+  if(v==='stories')return renderStories();
+  if(v==='story')return renderStory();
 }
 
 function renderHome(){
@@ -268,6 +279,7 @@ function renderHome(){
   ${!SR?`<div class="warn">Este navegador no reconoce voz. Podrás escuchar y repetir en voz alta, y calificarte tú mismo. Para que la app te escuche, usa Chrome (Android) o Safari (iPhone).</div>`:''}
   <div class="sec">Situaciones</div>
   <div class="grid">${SCENES.map(s=>`<button class="scene" data-act="scene" data-id="${s.id}"><span class="e">${s.icon}</span><b>${esc(s.it)}</b><span>${esc(s.es)} · ${s.phrases.length} frases</span><div class="bar"><i style="width:${Math.round(sceneProg(s)*100)}%"></i></div></button>`).join('')}</div>
+  <button class="big" style="background:#2f5f8a" data-act="stories"><span class="e">📚</span><span><h2>Cuentos</h2><p>Lee historias cortas y cuéntalas con tus palabras</p></span></button>
   <button class="big" style="background:var(--green)" data-act="sounds"><span class="e">🗣️</span><span><h2>Cómo suena el italiano</h2><p>8 reglas de pronunciación, con audio</p></span></button>
   <p class="small" style="text-align:center">Consejo: di cada frase en voz alta, aunque la app no te escuche. Leer + oír + decir es lo que la fija.</p>
   </main>`;
@@ -499,6 +511,7 @@ function renderSettings(){
   <div class="card"><h3>Mejores voces</h3><p class="small">La calidad del audio depende de tu teléfono. Para una voz más natural:</p>
    <p class="small"><b>iPhone:</b> Safari solo ofrece las voces básicas a las apps web; las “mejoradas” que descargas en Ajustes no le llegan (limitación de Apple). Elige arriba la que más te guste.</p>
    <p class="small"><b>Android:</b> Ajustes › Sistema › Idioma › Salida de texto a voz › Motor de Google › instala Italiano.</p></div>
+  ${claudeSettingsCard()}
   <div class="card"><h3>Instalar como app</h3><p class="small"><b>iPhone:</b> en Safari, botón Compartir › “Añadir a pantalla de inicio”. <b>Android:</b> en Chrome, menú ⋮ › “Instalar app”. Funciona sin internet una vez abierta.</p></div>
   <div class="card"><button class="pill" id="reset">↺ Borrar mi progreso</button></div></main>`;
   app.querySelectorAll('[name=vz]').forEach(r=>r.onchange=()=>{const v=iv[+r.value];S.set.voice=v?v.voiceURI:'';S.set.voiceName=v?v.name:'';save();say('Buongiorno! Come sta?',{voice:v});renderSettings()});
@@ -508,6 +521,7 @@ function renderSettings(){
   $('#test').onclick=()=>say('Buongiorno! Un cappuccino e un cornetto, per favore.');
   $('#mtest').onclick=async()=>{const r=$('#mres');if(!SR){r.textContent='Este navegador no reconoce voz.';return}
     r.textContent='Di: "Buongiorno"…';try{const a=await listen(t=>r.textContent='Oí: '+t);r.textContent=a.length?'✅ Oí: '+a[0]:'No te escuché.'}catch(e){r.textContent='Error: '+e}};
+  wireClaudeSettings();
   $('#reset').onclick=()=>{if(confirm('¿Borrar todo tu progreso?')){S.p={};S.days={};save();go({v:'home'})}};
 }
 
@@ -526,6 +540,8 @@ app.addEventListener('click',e=>{
   if(a==='home')go({v:'home'});
   else if(a==='settings')go({v:'settings'});
   else if(a==='sounds')go({v:'sounds'});
+  else if(a==='stories')go({v:'stories'});
+  else if(a==='story')go({v:'story',id:b.dataset.id,step:'read'});
   else if(a==='review')go({v:'review'});
   else if(a==='scene')go({v:'scene',id:b.dataset.id,mode:'learn',i:0});
   else if(a==='mode'){handsRun++;stopListen();synth&&synth.cancel();route.mode=b.dataset.m;route.i=0;renderScene()}
