@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Parla! Italiano de viaje</title>
+<meta name="description" content="Aprende italiano de viaje leyendo, escuchando y hablando.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f4d3a">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Parla!">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f2e9,#11140f);--card:light-dark(#fffdf8,#1b1f19);--ink:light-dark(#1f2420,#ecebe4);--mute:light-dark(#6b6f66,#9ea296);
+--green:light-dark(#1f4d3a,#6cc39a);--deep:#1f4d3a;--terra:light-dark(#c8553d,#ee8a6f);--terra2:light-dark(#f8e1d9,#3a221b);
+--line:light-dark(#e7dfd0,#2a2f27);--ok:light-dark(#1d7a4f,#62d39c);--okbg:light-dark(#dcf2e4,#173326);--bad:light-dark(#b3362b,#ff8a7d);--badbg:light-dark(#fbe0dc,#3b1c19);--mid:light-dark(#9a6400,#f0b45a);--midbg:light-dark(#fff0d4,#3a2c14)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.1;margin:0;font-weight:800}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+.top{background:var(--deep);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 18px;position:relative}
+.top .row{display:flex;align-items:center;gap:10px;max-width:720px;margin:0 auto}
+.top h1{font-size:clamp(26px,7vw,36px);flex:1}
+.top .sub{max-width:720px;margin:4px auto 0;opacity:.85;font-size:15px}
+.flag{display:inline-block;width:22px;height:4px;border-radius:2px;background:linear-gradient(90deg,#2e9a5d 33%,#fff 33% 66%,#d8433b 66%);vertical-align:middle;margin-right:8px}
+.iconbtn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:rgba(255,255,255,.12)}
+main{max-width:720px;margin:0 auto;padding:0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats b{display:block;font-family:Fraunces,serif;font-size:28px;color:var(--terra)}
+.stats span{font-size:13px;color:var(--mute)}
+.big{display:flex;width:100%;align-items:center;gap:14px;text-align:left;background:var(--terra);color:#fff;border-radius:18px;padding:18px;margin:14px 0}
+.big .e{font-size:34px}.big h2{font-size:22px}.big p{margin:2px 0 0;opacity:.9;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.scene{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:128px}
+.scene .e{font-size:28px}.scene b{font-family:Fraunces,serif;font-size:18px;line-height:1.15}.scene span{font-size:13px;color:var(--mute)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:auto}.bar i{display:block;height:100%;background:var(--green)}
+.sec{font-family:Fraunces,serif;font-size:20px;margin:22px 2px 6px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.tabs button{flex:none;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:15px;font-weight:500}
+.tabs button.on{background:var(--green);border-color:var(--green);color:light-dark(#fff,#0d1a12)}
+.it{font-family:Fraunces,serif;font-size:clamp(28px,8vw,40px);line-height:1.15;font-weight:600;margin:6px 0}
+.es{color:var(--mute);font-size:18px}
+.note{margin-top:12px;font-size:15px;background:var(--terra2);border-radius:12px;padding:10px 12px}
+.flash{text-align:center;padding:26px 18px}
+.ctrls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:600;min-height:48px}
+.pill.pri{background:var(--green);border-color:var(--green);color:light-dark(#fff,#0d1a12)}
+.pill.terra{background:var(--terra);border-color:var(--terra);color:#fff}
+.mic{width:84px;height:84px;border-radius:50%;background:var(--terra);color:#fff;font-size:36px;display:grid;place-items:center;margin:16px auto 6px;box-shadow:0 6px 18px rgba(200,85,61,.35)}
+.mic.rec{animation:pulse 1.1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(200,85,61,.6)}100%{box-shadow:0 0 0 24px rgba(200,85,61,0)}}
+.hint{text-align:center;color:var(--mute);font-size:14px}
+.heard{margin-top:14px;padding:12px;border-radius:12px;background:var(--bg);font-size:17px;text-align:center}
+.score{margin-top:12px;padding:12px;border-radius:12px;text-align:center;font-weight:600}
+.score.g{background:var(--okbg);color:var(--ok)}.score.m{background:var(--midbg);color:var(--mid)}.score.b{background:var(--badbg);color:var(--bad)}
+.w-ok{color:var(--ok)}.w-no{color:var(--bad);text-decoration:underline wavy;text-underline-offset:4px}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:var(--mute);font-size:14px}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opt{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-align:left;font-size:17px}
+.opt.right{background:var(--okbg);border-color:var(--ok)}.opt.wrong{background:var(--badbg);border-color:var(--bad)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list .t{flex:1}.list .t b{display:block;font-weight:600}.list .t span{color:var(--mute);font-size:15px}
+.spk{width:44px;height:44px;flex:none;border-radius:50%;background:var(--terra2);display:grid;place-items:center;font-size:18px}
+.lvl{width:10px;height:10px;border-radius:50%;flex:none;background:var(--line)}
+.dlg{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.bub{max-width:86%;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.bub.tu{align-self:flex-end;background:var(--okbg);border-color:transparent}
+.bub .s{font-size:14px;color:var(--mute);margin-top:4px}
+.bub.cur{outline:2px solid var(--terra)}
+.bub button.spk{width:34px;height:34px;font-size:15px;float:right;margin-left:8px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.sw:first-of-type{border-top:0}
+select,input[type=range]{font:inherit;max-width:60%}
+select{padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.warn{background:var(--midbg);color:var(--mid);border-radius:12px;padding:10px 12px;font-size:15px;margin-top:10px}
+.back{color:#fff;font-size:26px}
+.ex{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ex button{padding:8px 12px;border-radius:999px;background:var(--terra2);font-weight:600}
+.done{text-align:center;padding:30px 16px}.done .e{font-size:54px}
+.small{font-size:14px;color:var(--mute)}
+.hf{font-size:15px;color:var(--mute);min-height:24px;text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="data.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const app=$('#app');
+
+// ---------- Datos y progreso ----------
+const ALL=[];SCENES.forEach(s=>s.phrases.forEach((p,i)=>{p.id=s.id+'-'+i;p.scene=s.id;ALL.push(p)}));
+const byId=Object.fromEntries(ALL.map(p=>[p.id,p]));
+const KEY='parla-v1';
+let S=JSON.parse(localStorage.getItem(KEY)||'{}');
+S.p=S.p||{};S.days=S.days||{};S.set=Object.assign({rate:0.95,voice:'',auto:true,showText:true},S.set||{});
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const today=()=>new Date().toLocaleDateString('sv');
+const addDays=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.toLocaleDateString('sv')};
+const GAP=[0,1,2,4,7,15,30]; // días por nivel (Leitner)
+function mark(id,good){
+  if(!byId[id])return;
+  const r=S.p[id]||{b:0,due:today(),n:0};
+  r.b=good?Math.min(6,r.b+1):Math.max(1,r.b-2);r.n++;r.due=addDays(today(),GAP[r.b]);r.last=today();
+  S.p[id]=r;S.days[today()]=(S.days[today()]||0)+1;save();
+}
+function streak(){let n=0,d=today();if(!S.days[d])d=addDays(d,-1);while(S.days[d]){n++;d=addDays(d,-1)}return n}
+const known=()=>Object.values(S.p).filter(r=>r.b>=3).length;
+const dueList=()=>ALL.filter(p=>S.p[p.id]&&S.p[p.id].due<=today());
+function sceneProg(s){const ids=s.phrases.map(p=>p.id);return ids.reduce((a,id)=>a+Math.min(3,(S.p[id]||{}).b||0),0)/(ids.length*3)}
+
+// ---------- Voz: hablar ----------
+const synth=window.speechSynthesis;let voices=[];
+function loadVoices(){if(!synth)return;voices=synth.getVoices();}
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices}
+function itVoices(){return voices.filter(v=>/^it/i.test(v.lang))}
+function pickVoice(lang){
+  const list=voices.filter(v=>v.lang.toLowerCase().startsWith(lang));
+  if(lang==='it'&&S.set.voice){const v=list.find(v=>v.voiceURI===S.set.voice);if(v)return v}
+  const rank=v=>(/premium|enhanced|neural|natural|google|online/i.test(v.name)?2:0)+(/federica|alice|luca|elsa|isabella|diego/i.test(v.name)?1:0)+(v.localService?0:.5);
+  return list.sort((a,b)=>rank(b)-rank(a))[0];
+}
+function say(text,{lang='it',rate}={}){
+  return new Promise(res=>{
+    if(!synth){res();return}
+    synth.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    const v=pickVoice(lang);if(v)u.voice=v;
+    u.lang=lang==='it'?'it-IT':(v?v.lang:'es-ES');
+    u.rate=rate||(lang==='it'?S.set.rate:1);
+    let done=false;const fin=()=>{if(!done){done=true;res()}};
+    u.onend=fin;u.onerror=fin;
+    setTimeout(fin,Math.max(4000,text.length*180/(u.rate||1)));
+    synth.speak(u);
+  });
+}
+const slow=t=>say(t,{rate:0.6});
+
+// ---------- Voz: escuchar (reconocimiento) ----------
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null;
+function listen(onInterim){
+  return new Promise((res,rej)=>{
+    if(!SR){rej('nosr');return}
+    if(synth)synth.cancel();
+    rec=new SR();rec.lang='it-IT';rec.interimResults=true;rec.maxAlternatives=5;rec.continuous=false;
+    let finals=[],interim='';
+    rec.onresult=e=>{
+      interim='';
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        const r=e.results[i];
+        if(r.isFinal){finals=[...r].map(a=>a.transcript)}else interim+=r[0].transcript;
+      }
+      onInterim&&onInterim(finals[0]||interim);
+    };
+    rec.onerror=e=>{rec=null;rej(e.error||'error')};
+    rec.onend=()=>{rec=null;res(finals.length?finals:(interim?[interim]:[]))};
+    try{rec.start()}catch(e){rej('start')}
+  });
+}
+function stopListen(){if(rec)try{rec.stop()}catch(e){}}
+
+// ---------- Comparar lo dicho con la frase ----------
+const U=['zero','uno','due','tre','quattro','cinque','sei','sette','otto','nove','dieci','undici','dodici','tredici','quattordici','quindici','sedici','diciassette','diciotto','diciannove'];
+const T=['','','venti','trenta','quaranta','cinquanta','sessanta','settanta','ottanta','novanta'];
+function num(n){n=+n;if(n<20)return U[n];if(n<100){const t=T[Math.floor(n/10)],u=n%10;if(!u)return t;return(u===1||u===8?t.slice(0,-1):t)+(u===3?'tre':U[u])}
+  if(n<1000){const h=Math.floor(n/100),r=n%100;return(h===1?'cento':U[h]+'cento')+(r?num(r):'')}return String(n)}
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  .replace(/€/g,' euro ').replace(/\d+/g,m=>' '+num(m)+' ').replace(/[’'`´-]/g,' ').replace(/[^a-z\s]/g,' ').replace(/\s+/g,' ').trim()}
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=[...Array(n+1).keys()];
+  for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function grade(target,heardAlts){
+  const tw=norm(target).split(' ');let best={score:0,ok:tw.map(()=>false),heard:heardAlts[0]||''};
+  for(const h of heardAlts){
+    const hw=norm(h).split(' ').filter(Boolean),hs=hw.join(''),ts=tw.join('');
+    // palabras: alineación flexible (una palabra cuenta si se parece mucho)
+    const near=(a,b)=>a===b||(a.length>3&&lev(a,b)<=1);
+    const dp=Array.from({length:tw.length+1},()=>Array(hw.length+1).fill(0));
+    for(let i=1;i<=tw.length;i++)for(let j=1;j<=hw.length;j++)dp[i][j]=near(tw[i-1],hw[j-1])?dp[i-1][j-1]+1:Math.max(dp[i-1][j],dp[i][j-1]);
+    const ok=tw.map(()=>false);let i=tw.length,j=hw.length;
+    while(i&&j){if(near(tw[i-1],hw[j-1])&&dp[i][j]===dp[i-1][j-1]+1){ok[i-1]=true;i--;j--}else if(dp[i-1][j]>=dp[i][j-1])i--;else j--}
+    const wscore=dp[tw.length][hw.length]/tw.length;
+    const cscore=1-lev(ts,hs)/Math.max(ts.length,hs.length,1);
+    const score=Math.round(100*Math.max(0,Math.min(1,Math.max(.5*wscore+.5*cscore,wscore))));
+    if(score>best.score)best={score,ok,heard:h};
+  }
+  return best;
+}
+function colorWords(target,ok){
+  // Colorea las palabras de la frase original según lo reconocido
+  const toks=target.split(/(\s+)/);let k=0;
+  return toks.map(t=>{if(/^\s+$/.test(t))return t;const n=norm(t).split(' ').filter(Boolean);if(!n.length)return esc(t);
+    const good=n.every((_,x)=>ok[k+x]);k+=n.length;return `<span class="${good?'w-ok':'w-no'}">${esc(t)}</span>`}).join('');
+}
+function verdict(s){return s>=90?['g','Perfetto! 🎉']:s>=70?['g','Molto bene! 👏']:s>=50?['m','Quasi… otra vez 💪']:['b','Riprova — escucha y repite 🔁']}
+
+// ---------- Navegación ----------
+let route={v:'home'};
+function go(r){stopListen();if(synth)synth.cancel();route=r;render();scrollTo(0,0)}
+window.addEventListener('popstate',()=>{});
+
+function header(title,sub,back){
+  return `<header class="top"><div class="row">${back?`<button class="iconbtn back" data-act="home" aria-label="Volver">‹</button>`:''}
+  <h1>${back?'':'<span class="flag"></span>'}${title}</h1>${back?'':`<button class="iconbtn" data-act="settings" aria-label="Ajustes">⚙️</button>`}</div>${sub?`<div class="sub">${sub}</div>`:''}</header>`;
+}
+
+function render(){
+  const v=route.v;
+  if(v==='home')return renderHome();
+  if(v==='scene')return renderScene();
+  if(v==='review')return renderReview();
+  if(v==='settings')return renderSettings();
+  if(v==='sounds')return renderSounds();
+}
+
+function renderHome(){
+  const due=dueList().length,st=streak(),kn=known();
+  const fresh=ALL.filter(p=>!S.p[p.id]).length;
+  app.innerHTML=header('Parla!','Italiano de viaje — leer, escuchar y hablar')+`<main>
+  <div class="card stats"><div><b>${st}</b><span>días seguidos</span></div><div><b>${kn}</b><span>frases dominadas</span></div><div><b>${S.days[today()]||0}</b><span>prácticas hoy</span></div></div>
+  <button class="big" data-act="review"><span class="e">🎯</span><span><h2>Práctica de hoy</h2><p>${due?due+' frases para repasar':'Sin repasos pendientes'}${fresh?' · '+Math.min(5,fresh)+' nuevas':''} · unos 5 min</p></span></button>
+  ${!SR?`<div class="warn">Este navegador no reconoce voz. Podrás escuchar y repetir en voz alta, y calificarte tú mismo. Para que la app te escuche, usa Chrome (Android) o Safari (iPhone).</div>`:''}
+  <div class="sec">Situaciones</div>
+  <div class="grid">${SCENES.map(s=>`<button class="scene" data-act="scene" data-id="${s.id}"><span class="e">${s.icon}</span><b>${esc(s.it)}</b><span>${esc(s.es)} · ${s.phrases.length} frases</span><div class="bar"><i style="width:${Math.round(sceneProg(s)*100)}%"></i></div></button>`).join('')}</div>
+  <button class="big" style="background:var(--green)" data-act="sounds"><span class="e">🗣️</span><span><h2>Cómo suena el italiano</h2><p>8 reglas de pronunciación, con audio</p></span></button>
+  <p class="small" style="text-align:center">Consejo: di cada frase en voz alta, aunque la app no te escuche. Leer + oír + decir es lo que la fija.</p>
+  </main>`;
+}
+
+// ----- Pantalla de una situación -----
+const MODES=[['learn','📖 Aprender'],['listen','👂 Escuchar'],['speak','🎤 Hablar'],['dialog','💬 Diálogo'],['hands','🎧 Manos libres'],['list','📋 Lista']];
+function renderScene(){
+  const s=SCENES.find(x=>x.id===route.id);route.mode=route.mode||'learn';route.i=route.i||0;
+  app.innerHTML=header(`${s.icon} ${esc(s.it)}`,esc(s.es),true)+`<main>
+  <div class="tabs">${MODES.map(([m,l])=>`<button class="${route.mode===m?'on':''}" data-act="mode" data-m="${m}">${l}</button>`).join('')}</div>
+  <div id="stage"></div></main>`;
+  const stage=$('#stage');
+  const fn={learn:modeLearn,listen:modeListen,speak:modeSpeak,dialog:modeDialog,hands:modeHands,list:modeList}[route.mode];
+  fn(stage,s.phrases,s);
+  const t=document.querySelector('.tabs .on');t&&t.scrollIntoView({inline:'center',block:'nearest'});
+}
+
+// Aprender: tarjeta con texto, audio y repetición
+function modeLearn(stage,list,s,onDone){
+  const i=route.i%list.length,p=list[i];
+  stage.innerHTML=`<div class="card flash">
+   <div class="it">${esc(p.it)}</div><div class="es">${esc(p.es)}</div>
+   ${p.n?`<div class="note">💡 ${esc(p.n)}</div>`:''}
+   <div class="ctrls"><button class="pill pri" data-a="play">🔊 Escuchar</button><button class="pill" data-a="slow">🐢 Lento</button></div>
+   <button class="mic" data-a="mic" aria-label="Repite en voz alta">🎤</button><div class="hint" id="hint">Toca el micrófono y repite</div>
+   <div id="res"></div>
+   <div class="nav"><button class="pill" data-a="prev">‹</button><span>${i+1} / ${list.length}</span><button class="pill terra" data-a="next">Siguiente ›</button></div></div>`;
+  wire(stage,{play:()=>say(p.it),slow:()=>slow(p.it),mic:()=>speakCheck(stage,p),
+    prev:()=>{route.i=(i-1+list.length)%list.length;modeLearn(stage,list,s,onDone)},
+    next:()=>{if(!S.p[p.id])mark(p.id,true);if(onDone&&i===list.length-1)return onDone();route.i=i+1;modeLearn(stage,list,s,onDone)}});
+  if(S.set.auto)say(p.it);
+}
+
+// Comprobación de voz común
+async function speakCheck(stage,p,after){
+  const mic=stage.querySelector('.mic'),hint=stage.querySelector('#hint'),res=stage.querySelector('#res');
+  if(rec){stopListen();return}
+  if(!SR){ // sin reconocimiento: autoevaluación
+    res.innerHTML=`<div class="heard">Dilo en voz alta y luego compara:</div><div class="ctrls"><button class="pill" data-s="h">🔊 Original</button><button class="pill pri" data-s="1">Me salió bien</button><button class="pill" data-s="0">Me costó</button></div>`;
+    res.querySelector('[data-s=h]').onclick=()=>say(p.it);
+    res.querySelectorAll('[data-s="1"],[data-s="0"]').forEach(b=>b.onclick=()=>{const g=b.dataset.s==='1';mark(p.id,g);res.innerHTML=`<div class="score ${g?'g':'m'}">${g?'Bravo! 👏':'Ya saldrá — escucha otra vez 🔁'}</div>`;after&&after(g?80:40)});
+    return;
+  }
+  mic.classList.add('rec');hint.textContent='Te escucho… habla ahora';res.innerHTML='<div class="heard" id="live">…</div>';
+  try{
+    const alts=await listen(t=>{const l=stage.querySelector('#live');if(l)l.textContent=t||'…'});
+    mic.classList.remove('rec');hint.textContent='Toca para intentar de nuevo';
+    if(!alts.length){res.innerHTML='<div class="score m">No te escuché. Acerca el teléfono y vuelve a intentar.</div>';return}
+    const g=grade(p.it,alts),[c,msg]=verdict(g.score);
+    mark(p.id,g.score>=70);
+    res.innerHTML=`<div class="heard">Oí: “${esc(g.heard)}”</div><div class="it" style="font-size:24px;margin-top:10px">${colorWords(p.it,g.ok)}</div><div class="score ${c}">${msg} · ${g.score}%</div>`;
+    after&&after(g.score);
+  }catch(e){
+    mic.classList.remove('rec');hint.textContent='Toca el micrófono y repite';
+    res.innerHTML=`<div class="score b">${e==='not-allowed'||e==='service-not-allowed'?'Permite el micrófono en los ajustes del navegador.':e==='no-speech'?'No te escuché. Intenta otra vez.':'No pude usar el micrófono ('+esc(e)+').'}</div>`;
+  }
+}
+
+// Escuchar: oye y elige el significado
+function modeListen(stage,list,s,onDone,pool){
+  const i=route.i%list.length,p=list[i];
+  const src=(pool||list).filter(x=>x!==p);const opts=[p];
+  while(opts.length<Math.min(4,src.length+1)){const c=src[Math.floor(Math.random()*src.length)];if(!opts.includes(c))opts.push(c)}
+  opts.sort(()=>Math.random()-.5);
+  stage.innerHTML=`<div class="card flash"><p class="hint">Escucha y elige qué significa</p>
+   <div class="ctrls"><button class="pill pri" data-a="play">🔊 Otra vez</button><button class="pill" data-a="slow">🐢 Lento</button></div>
+   <div id="rev"></div>
+   <div class="opts">${opts.map(o=>`<button class="opt" data-o="${o.id}">${esc(o.es)}</button>`).join('')}</div>
+   <div class="nav"><span></span><span>${i+1} / ${list.length}</span><button class="pill terra" data-a="next">Siguiente ›</button></div></div>`;
+  let answered=false;
+  stage.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(answered)return;answered=true;const good=b.dataset.o===p.id;
+    b.classList.add(good?'right':'wrong');stage.querySelector(`[data-o="${p.id}"]`).classList.add('right');
+    mark(p.id,good);
+    stage.querySelector('#rev').innerHTML=`<div class="it" style="font-size:26px">${esc(p.it)}</div><div class="score ${good?'g':'b'}">${good?'Esatto! ✅':'Era esta. Escúchala otra vez 👂'}</div>`;
+    say(p.it);
+  });
+  wire(stage,{play:()=>say(p.it),slow:()=>slow(p.it),next:()=>{if(onDone&&i===list.length-1)return onDone();route.i=i+1;modeListen(stage,list,s,onDone,pool)}});
+  setTimeout(()=>say(p.it),250);
+}
+
+// Hablar: ve el español, dilo en italiano
+function modeSpeak(stage,list,s,onDone){
+  const i=route.i%list.length,p=list[i];
+  stage.innerHTML=`<div class="card flash"><p class="hint">¿Cómo se dice en italiano?</p>
+   <div class="it" style="font-family:Inter;font-weight:600;font-size:clamp(22px,6vw,30px)">${esc(p.es)}</div>
+   <button class="mic" data-a="mic" aria-label="Dilo en italiano">🎤</button><div class="hint" id="hint">Toca y dilo en italiano</div>
+   <div id="res"></div>
+   <div class="ctrls"><button class="pill" data-a="show">👀 Ver respuesta</button></div>
+   <div class="nav"><button class="pill" data-a="prev">‹</button><span>${i+1} / ${list.length}</span><button class="pill terra" data-a="next">Siguiente ›</button></div></div>`;
+  wire(stage,{mic:()=>speakCheck(stage,p,()=>say(p.it)),
+    show:()=>{stage.querySelector('#res').innerHTML=`<div class="it" style="font-size:26px;margin-top:10px">${esc(p.it)}</div>`;say(p.it);mark(p.id,false)},
+    prev:()=>{route.i=(i-1+list.length)%list.length;modeSpeak(stage,list,s,onDone)},
+    next:()=>{if(onDone&&i===list.length-1)return onDone();route.i=i+1;modeSpeak(stage,list,s,onDone)}});
+}
+
+// Diálogo: juego de roles
+function modeDialog(stage,_list,s){
+  const d=s.dialog;let k=0;
+  stage.innerHTML=`<div class="card"><p class="small" style="margin:0">La app hace del otro personaje. Cuando te toque, verás en español lo que debes decir: dilo en italiano.</p>
+   <label class="sw" style="border:0;padding-bottom:0"><span>Mostrar texto en italiano de ellos</span><input type="checkbox" id="st" ${S.set.showText?'checked':''}></label></div>
+   <div class="dlg" id="dlg"></div><div id="turn" class="card flash" style="display:none"></div>`;
+  $('#st').onchange=e=>{S.set.showText=e.target.checked;save();paint()};
+  const dlg=$('#dlg'),turn=$('#turn');
+  function paint(){
+    dlg.innerHTML=d.slice(0,k+1).map((l,j)=>{
+      const mine=l.w==='tu',cur=j===k;
+      const showIt=mine?!cur:(S.set.showText||!cur);
+      return `<div class="bub ${mine?'tu':''} ${cur?'cur':''}"><button class="spk" data-say="${j}" aria-label="Escuchar">🔊</button>
+        ${showIt?`<div><b>${esc(l.it)}</b></div>`:(mine?'':'<div><b>🎧 …</b></div>')}<div class="s">${esc(l.es)}</div></div>`}).join('');
+    dlg.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(d[+b.dataset.say].it));
+  }
+  async function step(){
+    paint();const l=d[k];
+    if(!l){turn.style.display='block';turn.innerHTML=`<div class="e" style="font-size:44px">🎬</div><h3>Fine! Diálogo completo</h3><div class="ctrls"><button class="pill pri" id="again">Repetir diálogo</button></div>`;$('#again').onclick=()=>{k=0;turn.style.display='none';step()};return}
+    if(l.w==='ellos'){turn.style.display='none';await say(l.it);if(d[k]===l&&document.contains(dlg)){k++;setTimeout(()=>document.contains(dlg)&&step(),350)}}
+    else{
+      turn.style.display='block';
+      turn.innerHTML=`<p class="hint">Tu turno — dilo en italiano:</p><div style="font-weight:600;font-size:20px">${esc(l.es)}</div>
+       <button class="mic" data-a="mic">🎤</button><div class="hint" id="hint">Toca y habla</div><div id="res"></div>
+       <div class="ctrls"><button class="pill" data-a="help">💡 Ayuda</button><button class="pill terra" data-a="cont">Continuar ›</button></div>`;
+      wire(turn,{mic:()=>speakCheck(turn,{it:l.it,id:'dlg'},()=>{}),help:()=>{turn.querySelector('#res').innerHTML=`<div class="it" style="font-size:22px">${esc(l.it)}</div>`;say(l.it)},
+        cont:async()=>{stopListen();await say(l.it);k++;step()}});
+    }
+  }
+  step();
+}
+
+// Manos libres: español → pausa para que lo digas → italiano dos veces
+let handsRun=0;
+function modeHands(stage,list){
+  stage.innerHTML=`<div class="card flash"><h3>🎧 Manos libres</h3>
+   <p class="small">Para caminar o manejar. Oirás la frase en español, tendrás unos segundos para decirla en italiano, y luego la oirás en italiano dos veces.</p>
+   <div class="it" id="hit" style="min-height:1.2em"></div><div class="es" id="hes"></div><div class="hf" id="hst"></div>
+   <div class="ctrls"><button class="pill pri" data-a="go">▶️ Empezar</button><button class="pill" data-a="stop">⏹ Parar</button></div></div>`;
+  wire(stage,{go:()=>run(),stop:()=>{handsRun++;synth&&synth.cancel();$('#hst').textContent='Pausado'}});
+  async function run(){
+    const my=++handsRun;const order=[...list].sort(()=>Math.random()-.5);
+    const alive=()=>my===handsRun&&route.mode==='hands';
+    for(const p of order){
+      if(!alive())return;
+      $('#hit').textContent='';$('#hes').textContent=p.es;$('#hst').textContent='En español…';
+      await say(p.es,{lang:'es'});if(!alive())return;
+      $('#hst').textContent='🗣️ Tu turno: dilo en italiano';
+      await new Promise(r=>setTimeout(r,1500+p.it.length*80));if(!alive())return;
+      $('#hit').textContent=p.it;$('#hst').textContent='Escucha y repite';
+      await say(p.it);if(!alive())return;await new Promise(r=>setTimeout(r,1200));if(!alive())return;await say(p.it);
+      await new Promise(r=>setTimeout(r,1800));
+    }
+    if(alive())$('#hst').textContent='Terminado 👏';
+  }
+}
+
+function modeList(stage,list){
+  stage.innerHTML=`<div class="card"><ul class="list">${list.map(p=>{const b=(S.p[p.id]||{}).b||0;
+    return `<li><span class="lvl" title="Nivel ${b}" style="background:${b>=3?'var(--ok)':b>=1?'var(--mid)':'var(--line)'}"></span><span class="t"><b>${esc(p.it)}</b><span>${esc(p.es)}</span></span><button class="spk" data-say="${p.id}" aria-label="Escuchar">🔊</button></li>`}).join('')}</ul></div>
+    <p class="small">🟢 dominada · 🟡 practicando · ⚪ nueva</p>`;
+  stage.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(byId[b.dataset.say].it));
+}
+
+// ----- Práctica de hoy: repasos + nuevas, mezclando escuchar y hablar -----
+function renderReview(){
+  if(!route.q){
+    const due=dueList().sort(()=>Math.random()-.5).slice(0,12);
+    const fresh=ALL.filter(p=>!S.p[p.id]).slice(0,Math.max(0,15-due.length)).slice(0,5);
+    let q=[...fresh.map(p=>({p,m:'learn'}))];
+    due.forEach((p,i)=>q.push({p,m:['listen','speak'][i%2]}));
+    fresh.forEach(p=>q.push({p,m:'speak'}));
+    if(!q.length){ALL.slice().sort(()=>Math.random()-.5).slice(0,8).forEach((p,i)=>q.push({p,m:['listen','speak'][i%2]}))}
+    route.q=q;route.k=0;
+  }
+  app.innerHTML=header('🎯 Práctica de hoy',`${Math.min(route.k+1,route.q.length)} de ${route.q.length}`,true)+`<main><div id="stage" style="margin-top:12px"></div></main>`;
+  const stage=$('#stage');
+  if(route.k>=route.q.length){
+    stage.innerHTML=`<div class="card done"><div class="e">🏆</div><h2>Ottimo lavoro!</h2><p>Racha: ${streak()} día(s) · ${known()} frases dominadas.</p><div class="ctrls"><button class="pill pri" data-act="home">Volver al inicio</button></div></div>`;return;
+  }
+  const {p,m}=route.q[route.k];route.i=0;
+  const next=()=>{route.k++;renderReview()};
+  const fn={learn:modeLearn,listen:modeListen,speak:modeSpeak}[m];
+  fn(stage,[p],null,next,ALL.filter(x=>x.scene===p.scene));
+}
+
+function renderSettings(){
+  const iv=itVoices();
+  app.innerHTML=header('Ajustes','',true)+`<main><div class="card">
+   <div class="sw"><span>Voz italiana</span><select id="voice"><option value="">Automática (la mejor disponible)</option>${iv.map(v=>`<option value="${esc(v.voiceURI)}" ${S.set.voice===v.voiceURI?'selected':''}>${esc(v.name)}</option>`).join('')}</select></div>
+   <div class="sw"><span>Velocidad: <b id="rv">${S.set.rate}</b></span><input type="range" id="rate" min="0.6" max="1.2" step="0.05" value="${S.set.rate}"></div>
+   <div class="sw"><span>Reproducir la frase al mostrarla</span><input type="checkbox" id="auto" ${S.set.auto?'checked':''}></div>
+   <div class="ctrls"><button class="pill pri" id="test">🔊 Probar voz</button><button class="pill" id="mtest">🎤 Probar micrófono</button></div>
+   <div id="mres" class="hint" style="margin-top:8px"></div>
+   ${!iv.length?'<div class="warn">No encontré voces italianas en este dispositivo. Instálalas (ver abajo).</div>':''}
+  </div>
+  <div class="card"><h3>Mejores voces</h3><p class="small">La calidad del audio depende de tu teléfono. Para una voz más natural:</p>
+   <p class="small"><b>iPhone:</b> Ajustes › Accesibilidad › Contenido leído › Voces › Italiano › descarga “Federica (mejorada)” o “Luca (mejorada)”. Luego elígela arriba.</p>
+   <p class="small"><b>Android:</b> Ajustes › Sistema › Idioma › Salida de texto a voz › Motor de Google › instala Italiano.</p></div>
+  <div class="card"><h3>Instalar como app</h3><p class="small"><b>iPhone:</b> en Safari, botón Compartir › “Añadir a pantalla de inicio”. <b>Android:</b> en Chrome, menú ⋮ › “Instalar app”. Funciona sin internet una vez abierta.</p></div>
+  <div class="card"><button class="pill" id="reset">↺ Borrar mi progreso</button></div></main>`;
+  $('#voice').onchange=e=>{S.set.voice=e.target.value;save()};
+  $('#rate').oninput=e=>{S.set.rate=+e.target.value;$('#rv').textContent=S.set.rate;save()};
+  $('#auto').onchange=e=>{S.set.auto=e.target.checked;save()};
+  $('#test').onclick=()=>say('Buongiorno! Un cappuccino e un cornetto, per favore.');
+  $('#mtest').onclick=async()=>{const r=$('#mres');if(!SR){r.textContent='Este navegador no reconoce voz.';return}
+    r.textContent='Di: "Buongiorno"…';try{const a=await listen(t=>r.textContent='Oí: '+t);r.textContent=a.length?'✅ Oí: '+a[0]:'No te escuché.'}catch(e){r.textContent='Error: '+e}};
+  $('#reset').onclick=()=>{if(confirm('¿Borrar todo tu progreso?')){S.p={};S.days={};save();go({v:'home'})}};
+}
+
+function renderSounds(){
+  app.innerHTML=header('🗣️ Cómo suena','',true)+`<main>
+  <p class="small" style="margin-top:14px">El italiano se lee casi como se escribe, igual que el español. Estas son las diferencias que importan. Toca cada palabra.</p>
+  ${SOUNDS.map(x=>`<div class="card"><h3>${esc(x.t)}</h3><p style="margin:6px 0 0">${esc(x.d)}</p><div class="ex">${x.ex.map(w=>`<button data-w="${esc(w)}">🔊 ${esc(w)}</button>`).join('')}</div></div>`).join('')}
+  </main>`;
+  app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>say(b.dataset.w,{rate:.8}));
+}
+
+function wire(root,map){root.querySelectorAll('[data-a]').forEach(b=>{if(map[b.dataset.a])b.onclick=map[b.dataset.a]})}
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='home')go({v:'home'});
+  else if(a==='settings')go({v:'settings'});
+  else if(a==='sounds')go({v:'sounds'});
+  else if(a==='review')go({v:'review'});
+  else if(a==='scene')go({v:'scene',id:b.dataset.id,mode:'learn',i:0});
+  else if(a==='mode'){handsRun++;stopListen();synth&&synth.cancel();route.mode=b.dataset.m;route.i=0;renderScene()}
+});
+
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
