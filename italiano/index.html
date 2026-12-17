@@ -87,6 +87,7 @@ select{padding:8px;border-radius:10px;border:1px solid var(--line);background:va
 .ex button{padding:8px 12px;border-radius:999px;background:var(--terra2);font-weight:600}
 .done{text-align:center;padding:30px 16px}.done .e{font-size:54px}
 .small{font-size:14px;color:var(--mute)}
+.rst{display:block;margin:4px auto 0;font-size:13px;color:var(--mute);text-decoration:underline;padding:6px}
 .hf{font-size:15px;color:var(--mute);min-height:24px;text-align:center;margin-top:10px}
 </style>
 </head>
@@ -291,7 +292,7 @@ function modeLearn(stage,list,s,onDone){
    <div class="it">${esc(p.it)}</div><div class="es">${esc(p.es)}</div>
    ${p.n?`<div class="note">💡 ${esc(p.n)}</div>`:''}
    <div class="ctrls"><button class="pill pri" data-a="play">🔊 Escuchar</button><button class="pill" data-a="slow">🐢 Lento</button></div>
-   <button class="mic" data-a="mic" aria-label="Repite en voz alta">🎤</button><div class="hint" id="hint">Toca el micrófono y repite</div>
+   <button class="mic" data-a="mic" aria-label="Repite en voz alta">🎤</button><div class="hint" id="hint">Toca el micrófono y repite</div><button class="rst" data-reset>🔄 ¿Micrófono trabado? Reiniciar</button>
    <div id="res"></div>
    <div class="nav"><button class="pill" data-a="prev">‹</button><span>${i+1} / ${list.length}</span><button class="pill terra" data-a="next">Siguiente ›</button></div></div>`;
   wire(stage,{play:()=>say(p.it),slow:()=>slow(p.it),mic:()=>speakCheck(stage,p),
@@ -321,7 +322,7 @@ async function speakCheck(stage,p,after){
     after&&after(g.score);
   }catch(e){
     mic.classList.remove('rec');hint.textContent='Toca el micrófono y repite';
-    res.innerHTML=`<div class="score b">${e==='not-allowed'||e==='service-not-allowed'?'Permite el micrófono en los ajustes del navegador.':e==='no-speech'?'No te escuché. Intenta otra vez.':e==='stalled'?'El iPhone no me pasó el audio del micrófono. Espera unos segundos y toca otra vez.':'No pude usar el micrófono ('+esc(e)+').'}</div>`;
+    res.innerHTML=`<div class="score b">${e==='not-allowed'||e==='service-not-allowed'?'Permite el micrófono en los ajustes del navegador.':e==='no-speech'?'No te escuché. Intenta otra vez.':e==='stalled'?'El iPhone trabó el micrófono. Toca “Reiniciar” aquí abajo.':'No pude usar el micrófono ('+esc(e)+').'}</div>`;
   }
 }
 
@@ -353,7 +354,7 @@ function modeSpeak(stage,list,s,onDone){
   const i=route.i%list.length,p=list[i];
   stage.innerHTML=`<div class="card flash"><p class="hint">¿Cómo se dice en italiano?</p>
    <div class="it" style="font-family:Inter;font-weight:600;font-size:clamp(22px,6vw,30px)">${esc(p.es)}</div>
-   <button class="mic" data-a="mic" aria-label="Dilo en italiano">🎤</button><div class="hint" id="hint">Toca y dilo en italiano</div>
+   <button class="mic" data-a="mic" aria-label="Dilo en italiano">🎤</button><div class="hint" id="hint">Toca y dilo en italiano</div><button class="rst" data-reset>🔄 ¿Micrófono trabado? Reiniciar</button>
    <div id="res"></div>
    <div class="ctrls"><button class="pill" data-a="show">👀 Ver respuesta</button></div>
    <div class="nav"><button class="pill" data-a="prev">‹</button><span>${i+1} / ${list.length}</span><button class="pill terra" data-a="next">Siguiente ›</button></div></div>`;
@@ -386,7 +387,7 @@ function modeDialog(stage,_list,s){
     else{
       turn.style.display='block';
       turn.innerHTML=`<p class="hint">Tu turno — dilo en italiano:</p><div style="font-weight:600;font-size:20px">${esc(l.es)}</div>
-       <button class="mic" data-a="mic">🎤</button><div class="hint" id="hint">Toca y habla</div><div id="res"></div>
+       <button class="mic" data-a="mic">🎤</button><div class="hint" id="hint">Toca y habla</div><button class="rst" data-reset>🔄 ¿Micrófono trabado? Reiniciar</button><div id="res"></div>
        <div class="ctrls"><button class="pill" data-a="help">💡 Ayuda</button><button class="pill terra" data-a="cont">Continuar ›</button></div>`;
       wire(turn,{mic:()=>speakCheck(turn,{it:l.it,id:'dlg'},()=>{}),help:()=>{turn.querySelector('#res').innerHTML=`<div class="it" style="font-size:22px">${esc(l.it)}</div>`;say(l.it)},
         cont:async()=>{stopListen();await say(l.it);k++;step()}});
@@ -503,7 +504,17 @@ app.addEventListener('click',e=>{
   else if(a==='mode'){handsRun++;stopListen();synth&&synth.cancel();route.mode=b.dataset.m;route.i=0;renderScene()}
 });
 
+// Reiniciar micrófono: recarga la página (el iPhone suelta el micrófono) y vuelve al mismo punto.
+document.addEventListener('click',e=>{
+  if(!e.target.closest('[data-reset]'))return;
+  stopListen();if(synth)synth.cancel();
+  const r=Object.assign({},route);if(r.q)r.q=r.q.map(x=>[x.p.id,x.m]);
+  sessionStorage.setItem('parla-resume',JSON.stringify(r));location.reload();
+});
+try{const r=JSON.parse(sessionStorage.getItem('parla-resume')||'null');sessionStorage.removeItem('parla-resume');
+  if(r){if(r.q)r.q=r.q.map(([id,m])=>({p:byId[id],m})).filter(x=>x.p);route=r}}catch(e){}
 render();
+if(route.v!=='home')setTimeout(()=>{const h=document.getElementById('hint');if(h)h.textContent='Micrófono reiniciado ✅ Toca y habla'},50);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
 </body>
