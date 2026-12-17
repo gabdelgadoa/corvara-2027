@@ -139,6 +139,7 @@ function pickVoice(lang){
 let sayId=0;
 async function say(text,{lang='it',rate,voice}={}){
   if(!synth)return;
+  if(recFinish)recFinish(); // nunca hablar con el micrófono abierto
   const my=++sayId;
   if(synth.speaking||synth.pending){synth.cancel();await sleep(120)} // el iPhone pierde la frase si se habla justo después de cancelar
   if(my!==sayId)return;
@@ -163,17 +164,18 @@ const slow=t=>say(t,{rate:0.6});
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null,recFinish=null,micRelease=Promise.resolve();
 function listen(onInterim){
-  return new Promise(async(res,rej)=>{
+  // Importante en iPhone: start() debe ocurrir en el mismo instante del toque, sin esperas.
+  return new Promise((res,rej)=>{
     if(!SR){rej('nosr');return}
     if(recFinish)recFinish();
-    sayId++;if(synth&&(synth.speaking||synth.pending)){synth.cancel();await sleep(300)}
+    sayId++;if(synth&&(synth.speaking||synth.pending))synth.cancel();
     const r=new SR();rec=r;
     r.lang='it-IT';r.interimResults=true;r.maxAlternatives=5;r.continuous=false;
     let alts=[],text='',settled=false,silence=0,heardAny=false,releaseDone;
     micRelease=new Promise(x=>releaseDone=x);
     const finish=err=>{
       if(settled)return;settled=true;
-      clearTimeout(silence);clearTimeout(hard);
+      clearTimeout(silence);clearTimeout(hard);clearTimeout(stall);
       if(rec===r)rec=null;recFinish=null;
       try{r.abort()}catch(e){}
       setTimeout(releaseDone,400);
@@ -182,8 +184,12 @@ function listen(onInterim){
     };
     recFinish=()=>finish();
     const hard=setTimeout(()=>finish(),12000);
+    // Si el iPhone "congela" el micrófono no llega ningún evento: lo detectamos y lo cerramos.
+    const alive=()=>{heardAny=true;clearTimeout(stall)};
+    const stall=setTimeout(()=>{if(!heardAny)finish('stalled')},5000);
+    r.onaudiostart=r.onsoundstart=r.onspeechstart=alive;
     r.onresult=e=>{
-      heardAny=true;
+      alive();
       text=[...e.results].map(x=>x[0].transcript).join(' ').trim();
       const last=e.results[e.results.length-1];
       alts=e.results.length===1&&last.isFinal?[...last].map(a=>a.transcript):(last.isFinal?[text]:[]);
@@ -315,7 +321,7 @@ async function speakCheck(stage,p,after){
     after&&after(g.score);
   }catch(e){
     mic.classList.remove('rec');hint.textContent='Toca el micrófono y repite';
-    res.innerHTML=`<div class="score b">${e==='not-allowed'||e==='service-not-allowed'?'Permite el micrófono en los ajustes del navegador.':e==='no-speech'?'No te escuché. Intenta otra vez.':'No pude usar el micrófono ('+esc(e)+').'}</div>`;
+    res.innerHTML=`<div class="score b">${e==='not-allowed'||e==='service-not-allowed'?'Permite el micrófono en los ajustes del navegador.':e==='no-speech'?'No te escuché. Intenta otra vez.':e==='stalled'?'El iPhone no me pasó el audio del micrófono. Espera unos segundos y toca otra vez.':'No pude usar el micrófono ('+esc(e)+').'}</div>`;
   }
 }
 
@@ -453,7 +459,7 @@ function renderSettings(){
     <li><span class="t"><b>Automática</b><span>La de mejor calidad que encuentre</span></span><input type="radio" name="vz" value="" ${!S.set.voice?'checked':''} aria-label="Automática"></li>
     ${iv.map((v,i)=>`<li><span class="t"><b>${esc(v.name)}</b><span>${tierName(tier(v))} · ${esc(v.lang)}</span></span><button class="spk" data-tv="${i}" aria-label="Probar">🔊</button><input type="radio" name="vz" value="${i}" ${S.set.voice===v.voiceURI?'checked':''} aria-label="Usar ${esc(v.name)}"></li>`).join('')}
    </ul>
-   ${iv.length&&!iv.some(v=>tier(v)>=2)?'<div class="warn">El teléfono no le está dando a la app ninguna voz mejorada. Mira “Mejores voces” abajo.</div>':''}
+   ${iv.length&&!iv.some(v=>tier(v)>=2)?'<div class="warn">Apple no deja que las apps web usen las voces mejoradas, aunque las hayas descargado. Prueba cada voz con 🔊 y quédate con la que suene mejor.</div>':''}
   </div>
   <div class="card">
    <div class="sw"><span>Velocidad: <b id="rv">${S.set.rate}</b></span><input type="range" id="rate" min="0.6" max="1.2" step="0.05" value="${S.set.rate}"></div>
@@ -463,7 +469,7 @@ function renderSettings(){
    ${!iv.length?'<div class="warn">No encontré voces italianas en este dispositivo. Instálalas (ver abajo).</div>':''}
   </div>
   <div class="card"><h3>Mejores voces</h3><p class="small">La calidad del audio depende de tu teléfono. Para una voz más natural:</p>
-   <p class="small"><b>iPhone:</b> Ajustes › Accesibilidad › Contenido leído › Voces › Italiano › descarga “Federica (mejorada)”. Espera a que termine la descarga, <b>cierra la app por completo</b> (desliza hacia arriba) y vuelve a abrirla. Si aún no aparece arriba como “mejorada”, reinicia el teléfono.</p>
+   <p class="small"><b>iPhone:</b> Safari solo ofrece las voces básicas a las apps web; las “mejoradas” que descargas en Ajustes no le llegan (limitación de Apple). Elige arriba la que más te guste.</p>
    <p class="small"><b>Android:</b> Ajustes › Sistema › Idioma › Salida de texto a voz › Motor de Google › instala Italiano.</p></div>
   <div class="card"><h3>Instalar como app</h3><p class="small"><b>iPhone:</b> en Safari, botón Compartir › “Añadir a pantalla de inicio”. <b>Android:</b> en Chrome, menú ⋮ › “Instalar app”. Funciona sin internet una vez abierta.</p></div>
   <div class="card"><button class="pill" id="reset">↺ Borrar mi progreso</button></div></main>`;
