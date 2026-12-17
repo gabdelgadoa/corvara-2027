@@ -298,7 +298,6 @@ function modeLearn(stage,list,s,onDone){
   wire(stage,{play:()=>say(p.it),slow:()=>slow(p.it),mic:()=>speakCheck(stage,p),
     prev:()=>{route.i=(i-1+list.length)%list.length;modeLearn(stage,list,s,onDone)},
     next:()=>{if(!S.p[p.id])mark(p.id,true);if(onDone&&i===list.length-1)return onDone();route.i=i+1;modeLearn(stage,list,s,onDone)}});
-  if(S.set.auto&&!resumed)say(p.it);
 }
 
 // Comprobación de voz común
@@ -332,8 +331,8 @@ function modeListen(stage,list,s,onDone,pool){
   const src=(pool||list).filter(x=>x!==p);const opts=[p];
   while(opts.length<Math.min(4,src.length+1)){const c=src[Math.floor(Math.random()*src.length)];if(!opts.includes(c))opts.push(c)}
   opts.sort(()=>Math.random()-.5);
-  stage.innerHTML=`<div class="card flash"><p class="hint">Escucha y elige qué significa</p>
-   <div class="ctrls"><button class="pill pri" data-a="play">🔊 Otra vez</button><button class="pill" data-a="slow">🐢 Lento</button></div>
+  stage.innerHTML=`<div class="card flash"><p class="hint">Toca 🔊, escucha y elige qué significa</p>
+   <div class="ctrls"><button class="pill pri" data-a="play">🔊 Escuchar</button><button class="pill" data-a="slow">🐢 Lento</button></div>
    <div id="rev"></div>
    <div class="opts">${opts.map(o=>`<button class="opt" data-o="${o.id}">${esc(o.es)}</button>`).join('')}</div>
    <div class="nav"><span></span><span>${i+1} / ${list.length}</span><button class="pill terra" data-a="next">Siguiente ›</button></div></div>`;
@@ -346,7 +345,6 @@ function modeListen(stage,list,s,onDone,pool){
     say(p.it);
   });
   wire(stage,{play:()=>say(p.it),slow:()=>slow(p.it),next:()=>{if(onDone&&i===list.length-1)return onDone();route.i=i+1;modeListen(stage,list,s,onDone,pool)}});
-  if(!resumed)setTimeout(()=>say(p.it),250);
 }
 
 // Hablar: ve el español, dilo en italiano
@@ -358,7 +356,7 @@ function modeSpeak(stage,list,s,onDone){
    <div id="res"></div>
    <div class="ctrls"><button class="pill" data-a="show">👀 Ver respuesta</button></div>
    <div class="nav"><button class="pill" data-a="prev">‹</button><span>${i+1} / ${list.length}</span><button class="pill terra" data-a="next">Siguiente ›</button></div></div>`;
-  wire(stage,{mic:()=>speakCheck(stage,p,()=>say(p.it)),
+  wire(stage,{mic:()=>speakCheck(stage,p),
     show:()=>{stage.querySelector('#res').innerHTML=`<div class="it" style="font-size:26px;margin-top:10px">${esc(p.it)}</div>`;say(p.it);mark(p.id,false)},
     prev:()=>{route.i=(i-1+list.length)%list.length;modeSpeak(stage,list,s,onDone)},
     next:()=>{if(onDone&&i===list.length-1)return onDone();route.i=i+1;modeSpeak(stage,list,s,onDone)}});
@@ -367,7 +365,7 @@ function modeSpeak(stage,list,s,onDone){
 // Diálogo: juego de roles
 function modeDialog(stage,_list,s){
   const d=s.dialog;let k=0;
-  stage.innerHTML=`<div class="card"><p class="small" style="margin:0">La app hace del otro personaje. Cuando te toque, verás en español lo que debes decir: dilo en italiano.</p>
+  stage.innerHTML=`<div class="card"><p class="small" style="margin:0">La app hace del otro personaje: toca 🔊 para oírlo. Cuando te toque, verás en español lo que debes decir: dilo en italiano con 🎤.</p>
    <label class="sw" style="border:0;padding-bottom:0"><span>Mostrar texto en italiano de ellos</span><input type="checkbox" id="st" ${S.set.showText?'checked':''}></label></div>
    <div class="dlg" id="dlg"></div><div id="turn" class="card flash" style="display:none"></div>`;
   $('#st').onchange=e=>{S.set.showText=e.target.checked;save();paint()};
@@ -383,14 +381,19 @@ function modeDialog(stage,_list,s){
   async function step(){
     paint();const l=d[k];
     if(!l){turn.style.display='block';turn.innerHTML=`<div class="e" style="font-size:44px">🎬</div><h3>Fine! Diálogo completo</h3><div class="ctrls"><button class="pill pri" id="again">Repetir diálogo</button></div>`;$('#again').onclick=()=>{k=0;turn.style.display='none';step()};return}
-    if(l.w==='ellos'){turn.style.display='none';await say(l.it);if(d[k]===l&&document.contains(dlg)){k++;setTimeout(()=>document.contains(dlg)&&step(),350)}}
+    if(l.w==='ellos'){
+      turn.style.display='block';
+      turn.innerHTML=`<p class="hint">Te hablan. Toca 🔊 para escuchar:</p>
+       <div class="ctrls"><button class="pill pri" data-a="play">🔊 Escuchar</button><button class="pill" data-a="slow">🐢 Lento</button><button class="pill terra" data-a="cont">Continuar ›</button></div>`;
+      wire(turn,{play:()=>say(l.it),slow:()=>slow(l.it),cont:()=>{k++;step()}});
+    }
     else{
       turn.style.display='block';
       turn.innerHTML=`<p class="hint">Tu turno — dilo en italiano:</p><div style="font-weight:600;font-size:20px">${esc(l.es)}</div>
        <button class="mic" data-a="mic">🎤</button><div class="hint" id="hint">Toca y habla</div><button class="rst" data-reset>🔄 ¿Micrófono trabado? Reiniciar</button><div id="res"></div>
        <div class="ctrls"><button class="pill" data-a="help">💡 Ayuda</button><button class="pill terra" data-a="cont">Continuar ›</button></div>`;
       wire(turn,{mic:()=>speakCheck(turn,{it:l.it,id:'dlg'},()=>{}),help:()=>{turn.querySelector('#res').innerHTML=`<div class="it" style="font-size:22px">${esc(l.it)}</div>`;say(l.it)},
-        cont:async()=>{stopListen();await say(l.it);k++;step()}});
+        cont:()=>{stopListen();k++;step()}});
     }
   }
   step();
@@ -464,7 +467,6 @@ function renderSettings(){
   </div>
   <div class="card">
    <div class="sw"><span>Velocidad: <b id="rv">${S.set.rate}</b></span><input type="range" id="rate" min="0.6" max="1.2" step="0.05" value="${S.set.rate}"></div>
-   <div class="sw"><span>Reproducir la frase al mostrarla</span><input type="checkbox" id="auto" ${S.set.auto?'checked':''}></div>
    <div class="ctrls"><button class="pill pri" id="test">🔊 Probar voz</button><button class="pill" id="mtest">🎤 Probar micrófono</button></div>
    <div id="mres" class="hint" style="margin-top:8px"></div>
    ${!iv.length?'<div class="warn">No encontré voces italianas en este dispositivo. Instálalas (ver abajo).</div>':''}
@@ -477,7 +479,6 @@ function renderSettings(){
   app.querySelectorAll('[name=vz]').forEach(r=>r.onchange=()=>{const v=iv[+r.value];S.set.voice=v?v.voiceURI:'';S.set.voiceName=v?v.name:'';save();say('Buongiorno! Come sta?',{voice:v});renderSettings()});
   app.querySelectorAll('[data-tv]').forEach(b=>b.onclick=()=>say('Buongiorno! Un cappuccino, per favore.',{voice:iv[+b.dataset.tv]}));
   $('#rate').oninput=e=>{S.set.rate=+e.target.value;$('#rv').textContent=S.set.rate;save()};
-  $('#auto').onchange=e=>{S.set.auto=e.target.checked;save()};
   $('#test').onclick=()=>say('Buongiorno! Un cappuccino e un cornetto, per favore.');
   $('#mtest').onclick=async()=>{const r=$('#mres');if(!SR){r.textContent='Este navegador no reconoce voz.';return}
     r.textContent='Di: "Buongiorno"…';try{const a=await listen(t=>r.textContent='Oí: '+t);r.textContent=a.length?'✅ Oí: '+a[0]:'No te escuché.'}catch(e){r.textContent='Error: '+e}};
