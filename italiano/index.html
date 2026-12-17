@@ -88,6 +88,7 @@ select{padding:8px;border-radius:10px;border:1px solid var(--line);background:va
 .done{text-align:center;padding:30px 16px}.done .e{font-size:54px}
 .small{font-size:14px;color:var(--mute)}
 .rst{display:block;margin:4px auto 0;font-size:13px;color:var(--mute);text-decoration:underline;padding:6px}
+.dict{width:100%;margin-top:14px;font:20px/1.35 Inter,system-ui,sans-serif;padding:12px;border-radius:12px;border:2px solid var(--terra);background:var(--card);color:var(--ink);resize:none}
 .hf{font-size:15px;color:var(--mute);min-height:24px;text-align:center;margin-top:10px}
 </style>
 </head>
@@ -105,7 +106,7 @@ const ALL=[];SCENES.forEach(s=>s.phrases.forEach((p,i)=>{p.id=s.id+'-'+i;p.scene
 const byId=Object.fromEntries(ALL.map(p=>[p.id,p]));
 const KEY='parla-v1';
 let S=JSON.parse(localStorage.getItem(KEY)||'{}');
-S.p=S.p||{};S.days=S.days||{};S.set=Object.assign({rate:0.95,voice:'',auto:true,showText:true},S.set||{});
+S.p=S.p||{};S.days=S.days||{};S.set=Object.assign({rate:0.95,voice:'',auto:true,showText:true,dict:/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)},S.set||{});
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 const today=()=>new Date().toLocaleDateString('sv');
 const addDays=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.toLocaleDateString('sv')};
@@ -301,7 +302,28 @@ function modeLearn(stage,list,s,onDone){
 }
 
 // Comprobación de voz común
+// Dictado del teclado del iPhone: usa el reconocimiento de Apple del propio teclado,
+// que no sufre el fallo del micrófono de Safari.
+function dictCheck(stage,p,after){
+  const hint=stage.querySelector('#hint'),res=stage.querySelector('#res');
+  hint.textContent='Toca 🎙️ en el teclado (en italiano 🌐) y habla';
+  const rs=stage.querySelector('.rst');if(rs)rs.style.display='none';
+  res.innerHTML=`<textarea id="dict" class="dict" rows="2" lang="it" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="🎙️ Dicta aquí en italiano…"></textarea>
+    <div class="ctrls"><button class="pill pri" data-c="chk">Comprobar</button><button class="pill" data-c="clr">Borrar</button></div><div id="out"></div>`;
+  const ta=res.querySelector('#dict'),out=res.querySelector('#out');ta.focus();
+  let t,marked=false;
+  const check=()=>{clearTimeout(t);const v=ta.value.trim();if(!v)return;
+    const g=grade(p.it,[v]),[c,msg]=verdict(g.score);
+    if(!marked){mark(p.id,g.score>=70);marked=true}
+    out.innerHTML=`<div class="it" style="font-size:24px;margin-top:10px">${colorWords(p.it,g.ok)}</div><div class="score ${c}">${msg} · ${g.score}%</div>`;
+    after&&after(g.score)};
+  ta.oninput=()=>{clearTimeout(t);t=setTimeout(check,2500)};
+  ta.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ta.blur();check()}};
+  res.querySelector('[data-c=chk]').onclick=()=>{ta.blur();check()};
+  res.querySelector('[data-c=clr]').onclick=()=>{ta.value='';out.innerHTML='';ta.focus()};
+}
 async function speakCheck(stage,p,after){
+  if(S.set.dict)return dictCheck(stage,p,after);
   const mic=stage.querySelector('.mic'),hint=stage.querySelector('#hint'),res=stage.querySelector('#res');
   if(rec){stopListen();return}
   if(!SR){ // sin reconocimiento: autoevaluación
@@ -466,11 +488,14 @@ function renderSettings(){
    ${iv.length&&!iv.some(v=>tier(v)>=2)?'<div class="warn">Apple no deja que las apps web usen las voces mejoradas, aunque las hayas descargado. Prueba cada voz con 🔊 y quédate con la que suene mejor.</div>':''}
   </div>
   <div class="card">
+   <div class="sw"><span>Usar el dictado del teclado<br><span class="small">Recomendado en iPhone: no se traba</span></span><input type="checkbox" id="dictset" ${S.set.dict?'checked':''}></div>
    <div class="sw"><span>Velocidad: <b id="rv">${S.set.rate}</b></span><input type="range" id="rate" min="0.6" max="1.2" step="0.05" value="${S.set.rate}"></div>
    <div class="ctrls"><button class="pill pri" id="test">🔊 Probar voz</button><button class="pill" id="mtest">🎤 Probar micrófono</button></div>
    <div id="mres" class="hint" style="margin-top:8px"></div>
    ${!iv.length?'<div class="warn">No encontré voces italianas en este dispositivo. Instálalas (ver abajo).</div>':''}
   </div>
+  <div class="card"><h3>Dictado en iPhone (una sola vez)</h3>
+   <p class="small">1. Ajustes › General › Teclado › Teclados › Añadir teclado › <b>Italiano</b>.<br>2. En la misma pantalla, activa <b>Dictado</b>.<br>3. En la app, toca 🎤; cuando salga el teclado, toca 🌐 hasta ver el teclado italiano y luego el micrófono 🎙️ del teclado. Habla, y la app te califica sola.</p></div>
   <div class="card"><h3>Mejores voces</h3><p class="small">La calidad del audio depende de tu teléfono. Para una voz más natural:</p>
    <p class="small"><b>iPhone:</b> Safari solo ofrece las voces básicas a las apps web; las “mejoradas” que descargas en Ajustes no le llegan (limitación de Apple). Elige arriba la que más te guste.</p>
    <p class="small"><b>Android:</b> Ajustes › Sistema › Idioma › Salida de texto a voz › Motor de Google › instala Italiano.</p></div>
@@ -478,6 +503,7 @@ function renderSettings(){
   <div class="card"><button class="pill" id="reset">↺ Borrar mi progreso</button></div></main>`;
   app.querySelectorAll('[name=vz]').forEach(r=>r.onchange=()=>{const v=iv[+r.value];S.set.voice=v?v.voiceURI:'';S.set.voiceName=v?v.name:'';save();say('Buongiorno! Come sta?',{voice:v});renderSettings()});
   app.querySelectorAll('[data-tv]').forEach(b=>b.onclick=()=>say('Buongiorno! Un cappuccino, per favore.',{voice:iv[+b.dataset.tv]}));
+  $('#dictset').onchange=e=>{S.set.dict=e.target.checked;save()};
   $('#rate').oninput=e=>{S.set.rate=+e.target.value;$('#rv').textContent=S.set.rate;save()};
   $('#test').onclick=()=>say('Buongiorno! Un cappuccino e un cornetto, per favore.');
   $('#mtest').onclick=async()=>{const r=$('#mres');if(!SR){r.textContent='Este navegador no reconoce voz.';return}
