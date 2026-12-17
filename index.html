@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dolomites New Year's 2026/27</title>
+<meta name="claude:search" content="A phone trip app for a week of skiing over New Year in the Dolomites. It opens on today's plan with times, lunch and dinner, route maps, a booking tracker with cancellation deadlines, a shared to-do list and an emergency card. Works like a travel itinerary or trip planner app.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17303d">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Corvara">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f7,#0d1a21);--card:light-dark(#fff,#15262f);--ink:light-dark(#14232b,#e8eef1);--mute:light-dark(#5b6b73,#93a5ae);
+--deep:#17303d;--rose:#e2654a;--rose2:light-dark(#fbe3dc,#3a2420);--line:light-dark(#dfe5e8,#24363f);
+--ok:light-dark(#1d7a4f,#5fd39a);--okbg:light-dark(#dff3e8,#173326);--wait:light-dark(#9a5b00,#f0b45a);--waitbg:light-dark(#fff0d6,#3a2c14);--no:light-dark(#8a8f93,#8a8f93)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.08;margin:0}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+header{background:var(--deep);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 20px}
+header .k{font-size:14px;opacity:.75}
+header h1{font-size:clamp(28px,7vw,44px);font-weight:800;margin:4px 0 6px}
+header .sub{font-size:15px;opacity:.85}
+main{max-width:760px;margin:0 auto;padding:0 14px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.hero{margin-top:-1px;background:var(--deep);color:#fff;border-radius:0 0 22px 22px;padding:0 18px 20px;margin-inline:-14px}
+.hero .big{font-family:Archivo;font-size:clamp(40px,12vw,64px);font-weight:800;line-height:1;color:var(--rose)}
+.day h2{font-size:26px}.day .d{color:var(--rose);font-weight:600;font-size:14px}
+.tl{list-style:none;margin:12px 0 0;padding:0}
+.tl li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.tl li.now{background:var(--rose2);margin-inline:-16px;padding-inline:16px}
+.tl .t{font-weight:600;font-variant-numeric:tabular-nums;font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--mute);margin-right:6px}
+.tag.Lunch,.tag.Dinner{color:var(--rose)}
+.tl .x{font-size:15px}.tl .x b{font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.btn{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;text-decoration:none}
+.st{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;border:0}
+.st.confirmed{background:var(--okbg);color:var(--ok)}.st.requested{background:var(--waitbg);color:var(--wait)}.st.cancelled{background:var(--line);color:var(--no);text-decoration:line-through}
+.map{display:block;width:100%;border-radius:12px;margin-top:12px;border:1px solid var(--line);cursor:zoom-in}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
+.chips button{flex:none;min-height:44px;padding:6px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14px}
+.chips button.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.note{font-size:14px;color:var(--mute)}
+.warn{border-left:4px solid var(--rose)}
+.bk{display:grid;gap:4px;padding:12px 0;border-top:1px solid var(--line)}
+.bk .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.bk h3{font-size:17px}
+.sum{display:flex;gap:10px;margin:14px 0}
+.sum div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.sum b{display:block;font-family:Archivo;font-size:30px;line-height:1}
+.todo label{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.todo input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--rose);flex:none}
+.todo input:checked+span{color:var(--mute);text-decoration:line-through}
+.sos a.n{display:block;font-family:Archivo;font-size:28px;font-weight:800;color:var(--rose);text-decoration:none}
+.sos .row{padding:12px 0;border-top:1px solid var(--line)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav a{flex:1;text-align:center;padding:10px 2px 12px;min-height:56px;text-decoration:none;font-size:13px;font-weight:600;color:var(--mute)}
+nav a svg{display:block;margin:0 auto 3px;width:22px;height:22px}
+nav a.on{color:var(--rose)}
+#lb{position:fixed;inset:0;background:#000d;z-index:9;display:none;overflow:auto}
+#lb.on{display:block}#lb img{width:200%;max-width:none}
+#lb button{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;min-height:44px;padding:8px 16px;border-radius:999px;border:0;background:#fff;color:#000;font-weight:600}
+@media(prefers-reduced-motion:no-preference){.chips{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header>
+  <div class="k">Corvara · Alta Badia</div>
+  <h1>Dolomites New Year's</h1>
+  <div class="sub">Rai, Cynthia, Gabe · Dec 27 – Jan 3 · Hotel Arkadia</div>
+</header>
+<main>
+  <section id="v-today" class="view"></section>
+  <section id="v-days" class="view"><div class="chips" id="chips"></div><div id="dayview"></div>
+    <div class="card"><h2 style="font-size:20px">The week on one map</h2><p class="note">Lunches 1–5 by date, hotel at H. Tap to zoom.</p><img class="map" src="maps/overview.jpg" alt="Overview ski map of the week" loading="lazy"></div>
+  </section>
+  <section id="v-bookings" class="view"></section>
+  <section id="v-todo" class="view"></section>
+  <section id="v-sos" class="view"></section>
+</main>
+<nav id="nav"></nav>
+<div id="lb"><button id="lbx">Close</button><img alt=""></div>
+
+<script>
+{
+const TZ='Europe/Rome';
+const DAYS=[
+ {d:'2026-12-27',t:'Arrive',items:[
+  ['12:20','Travel','Land Venice (VCE) — UA 9699 / Air Dolomiti from Munich'],
+  ['12:30','Travel','Hertz pickup, Mercedes GLC — conf. L752ECB8247. Check winter tyres and chains are on the car',null,'hertz'],
+  ['13:00','Travel','Drive to Corvara, about 3 h'],
+  ['16:00','Hotel','Check in at Hotel Arkadia, park in the garage. Collect ski passes and get fitted for rental skis before the shop closes',null,'arkadia'],
+  ['18:30','Après','Iceberg Lounge, Hotel Col Alto — a calm first drink'],
+  ['19:45','Dinner','<b>Ladinia</b> (Berghotel Ladinia), walkable — Ladin cooking, Costa family since 1930','Berghotel Ladinia Corvara','ladinia']]},
+ {d:'2026-12-28',t:'Alta Badia\u2019s steepest',map:'dec28',items:[
+  ['9:00','Ski','Boè gondola → Vallon chair to 2,550 m and the Vallon run → Pralongià and Piz Sorega → La Villa for laps on the Gran Risa'],
+  ['13:00','Lunch','<b>Club Moritzino</b>, Piz La Ila — seafood on the mountain','Club Moritzino Piz La Ila','moritzino'],
+  ['14:00','Après','DJs on the Moritzino terrace. Leave by ~16:00 to ski back over Pralongià (30–45 min)'],
+  ['19:45','Dinner','<b>Porcino</b> at Badia Hill — 1 Michelin star. 15 min by taxi','Badia Hill Hotel Badia','porcino']]},
+ {d:'2026-12-29',t:'Sella Ronda, clockwise',map:'dec29',items:[
+  ['9:00','Ski','Corvara → Campolongo → Arabba, add the Porta Vescovo blacks → Passo Pordoi (optional Sass Pordoi cable car, 2,950 m) → Canazei → Passo Sella'],
+  ['13:15','Lunch','<b>Rifugio Friedrich August</b>, Col Rodella — the krapfen and the yaks','Rifugio Friedrich August Col Rodella','friedrich'],
+  ['14:30','Ski','Passo Sella → Plan de Gralba → Selva → Dantercepies → Colfosco → Corvara'],
+  ['15:30','Après','L\u2019Murin, Hotel La Perla — Corvara\u2019s liveliest, 30+ craft beers'],
+  ['20:00','Dinner','<b>La Stüa de Michil</b>, Hotel La Perla — 1 star. Mahatma cellar visit first. Walk','Hotel La Perla Corvara','stua']]},
+ {d:'2026-12-30',t:'Easy day + Atelier Moessmer',map:'dec30',items:[
+  ['9:00','Ski','Alta Badia close to home: Boè, Vallon, Pralongià'],
+  ['12:45','Lunch','<b>AMIRÉ Bistrot</b>, Piz Boè Alpine Lounge, top of the Boè gondola — keep it light','Piz Boe Alpine Lounge Corvara','amire'],
+  ['15:30','Hotel','Off the mountain, spa'],
+  ['19:15','Travel','Hotel driver to Brunico, ~45 min. Nobody drives'],
+  ['20:00','Dinner','<b>Atelier Moessmer Norbert Niederkofler</b>, Brunico — 3 stars, the Salon','Atelier Moessmer Brunico','atelier']]},
+ {d:'2026-12-31',t:'Lagazuoi + Cinque Torri',map:'dec31',items:[
+  ['9:00','Ski','Out by 9. Pralongià → San Cassiano → Armentarola, then taxi to Passo Falzarego (~20 min, <b>€8 each, cash</b>)'],
+  ['10:00','Ski','Lagazuoi cable car to 2,800 m, warm up on the Lagazuoi run → Col Gallina run → Bai de Dones → Cinque Torri chair (then lift 5) to Averau'],
+  ['13:30','Lunch','<b>Rifugio Averau</b>, Cinque Torri — ask for three pastas on one plate','Rifugio Averau','averau'],
+  ['14:45','Ski','Croda Negra chair → Falzarego → Lagazuoi again → Hidden Valley past Scotoni → horse tow → San Cassiano → Corvara, home ~16:30'],
+  ['17:00','Après','Iceberg Lounge, Hotel Col Alto — a glass of sparkling'],
+  ['20:00','Dinner','<b>New Year\u2019s Eve gala</b> at the hotel, Burjé 1968 (paid)',null,'nye'],
+  ['22:30','Party','Festa de Nanü in Corvara\u2019s square until 01:30']]},
+ {d:'2027-01-01',t:'Off-piste with a guide',map:'jan01',items:[
+  ['9:00','Ski','With the IFMGA guide: Sass Pordoi → short skin to the Boè hut → Val Mezdì couloir, 1,305 m down to Colfosco. The guide decides on the day',null,'guides'],
+  ['','Backup','If Val Mezdì is out: Marmolada. Campolongo → Arabba → Porta Vescovo → Malga Ciapela, cable car to Punta Rocca (3,265 m), La Bellunese 12 km down'],
+  ['12:30','Lunch','<b>Ütia Jimmy</b>, Passo Gardena — table for 4 with the guide','Utia Jimmy Passo Gardena','jimmy'],
+  ['15:30','Après','Las Vegas Lodge, Piz Sorega'],
+  ['19:45','Dinner','<b>L\u2019Ostì</b>, Corvara village — creative, big natural-wine list','Ristorante L\'Osti Corvara','osti'],
+  ['21:00','Party','Torchlight descent and ski show on the Col Alto slope until 22:00']]},
+ {d:'2027-01-02',t:'Easy last day',map:'jan02',items:[
+  ['10:00','Ski','Colfosco → Passo Gardena → Dantercepies → Selva → Plan de Gralba (~1 h 15)'],
+  ['14:00','Lunch','<b>Rifugio Emilio Comici</b> — lobster and fish under the Sassolungo','Rifugio Emilio Comici','comici'],
+  ['16:30','Après','Back the same way. Farewell round at L\u2019Murin'],
+  ['17:30','Hotel','Spa, pack, <b>return rental skis</b>'],
+  ['20:00','Dinner','<b>Cocun Cellar</b>, Ciasa Salares, San Cassiano — dinner inside the wine cellar. 15 min taxi, home early','Ciasa Salares San Cassiano','cocun']]},
+ {d:'2027-01-03',t:'Depart',items:[
+  ['5:45','Travel','Leave Corvara with the breakfast box'],
+  ['9:00','Travel','Return the car at VCE (booking says 08:00 — fix it)',null,'hertz'],
+  ['10:45','Travel','UA 9058 / Lufthansa to Frankfurt']]}
+];
+const BK=[
+ {id:'arkadia',n:'Hotel Arkadia — extras',w:'Parking, passes, rental, taxis, Dec 30 driver, breakfast box',s:'requested',note:'Rai emailed Oct 24. Also confirm dates Dec 27 – Jan 3 and ask about B&B or credit.'},
+ {id:'hertz',n:'Hertz, Venice Airport',w:'Dec 27 12:30 – Jan 3 08:00',s:'confirmed',ref:'L752ECB8247',note:'$960.12. Move the return to 09:00. Winter tyres + chains?'},
+ {id:'ladinia',n:'Ladinia',w:'Sun Dec 27 · dinner 19:45 · 3',s:'requested',tel:'+39 0471 836010',mail:'info@berghotelladinia.it'},
+ {id:'moritzino',n:'Club Moritzino',w:'Mon Dec 28 · lunch 13:00 · 3',s:'requested',tel:'+39 0471 847 403',note:'Sent twice by accident — one table for 3.'},
+ {id:'porcino',n:'Porcino, Badia Hill',w:'Mon Dec 28 · dinner 19:45 · 3',s:'confirmed',cut:'2026-12-26T19:45:00+01:00',fee:'€100 each'},
+ {id:'friedrich',n:'Rifugio Friedrich August',w:'Tue Dec 29 · lunch 13:15 · 3',s:'requested',tel:'+39 353 360 5674',note:'Ask if they bake krapfen in winter.'},
+ {id:'stua',n:'La Stüa de Michil',w:'Tue Dec 29 · dinner 20:00 · 3',s:'confirmed',ref:'BKNRQJ4M',cut:'2026-12-28T20:00:00+01:00',fee:'€180 each',note:'Plus Mahatma cellar visit.'},
+ {id:'amire',n:'AMIRÉ Bistrot',w:'Wed Dec 30 · lunch 12:45 · 3',s:'confirmed',tel:'+39 0471 188 8166',cut:'2026-12-30T00:45:00+01:00',fee:'€90',note:'Booked on TheFork.'},
+ {id:'atelier',n:'Atelier Moessmer',w:'Wed Dec 30 · dinner 20:00 · 3 · Salon',s:'confirmed',cut:'2026-12-27T20:00:00+01:00',fee:'€320 each'},
+ {id:'averau',n:'Rifugio Averau',w:'Thu Dec 31 · lunch 13:30 · 3',s:'requested',tel:'+39 0436 4660',mail:'rifugioaverau@gmail.com'},
+ {id:'nye',n:'New Year\u2019s Eve dinner, hotel',w:'Thu Dec 31 · 3',s:'confirmed',note:'Paid, €120 each.'},
+ {id:'guides',n:'Alta Badia Guides',w:'Fri Jan 1 · full day · 3',s:'requested',tel:'+39 377 392 5559',mail:'info@altabadiaguides.com',note:'Price, avalanche gear, cancellation terms.'},
+ {id:'jimmy',n:'Ütia Jimmy',w:'Fri Jan 1 · lunch 12:30 · 4',s:'requested',ref:'#keHm0D'},
+ {id:'osti',n:'L\u2019Ostì',w:'Fri Jan 1 · dinner 19:45 · 3',s:'requested',tel:'+39 333 819 4890',mail:'prenota@ristorantelosti.it',cut:'2026-12-31T19:45:00+01:00',fee:'€50 each'},
+ {id:'comici',n:'Rifugio Emilio Comici',w:'Sat Jan 2 · lunch 14:00 · 3',s:'confirmed',mail:'booking@rifugiocomici.com'},
+ {id:'cocun',n:'Cocun Cellar',w:'Sat Jan 2 · dinner 20:00 · 3',s:'confirmed',ref:'BMDZGNMQ',tel:'+39 0471 849445'}
+];
+const TODO=[
+ 'Move the Hertz return to 09:00 (or leave Corvara at 4:45)',
+ 'Confirm winter tyres and chains are on the car',
+ 'Confirm hotel dates: Dec 27 – Jan 3, 7 nights',
+ 'Ask when the ski rental shop closes on Dec 27',
+ 'Book taxis for Porcino (Mon) and Cocun (Sat)',
+ 'Ask the hotel about B&B or a credit for the dinners out',
+ 'Decide on Atelier before Dec 27, 20:00 if flights look shaky',
+ 'Check the Marmolada cable car is open',
+ 'Agree which easy day swaps with Lagazuoi if the weather is bad',
+ 'Get cash: €8 each for the Falzarego taxi',
+ 'Kronplatz: add a day or drop it from the plan'
+];
+const ICON={today:'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',days:'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5',bookings:'M5 4h14v16l-7-4-7 4z',todo:'M4 12l5 5L20 6',sos:'M12 3l9 16H3zM12 10v4M12 17v.5'};
+const TABS=[['today','Today'],['days','Days'],['bookings','Bookings'],['todo','To do'],['sos','SOS']];
+const $=i=>document.getElementById(i);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('dlm.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('dlm.'+k,JSON.stringify(v))}catch{}}};
+const romeNow=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{date:`${p.year}-${p.month}-${p.day}`,min:+p.hour*60+ +p.minute}};
+const nice=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const mins=t=>{const [h,m]=t.split(':');return +h*60+ +m};
+const status=b=>store.get('st',{})[b.id]||b.s;
+const bById=Object.fromEntries(BK.map(b=>[b.id,b]));
+const gmap=q=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+const telA=t=>`<a class="btn" href="tel:${t.replace(/\s/g,'')}">Call ${t}</a>`;
+
+function dayCard(day,live){
+  const n=romeNow();let cur=-1;
+  if(live) day.items.forEach((it,i)=>{if(it[0]&&mins(it[0])<=n.min)cur=i});
+  return `<article class="card day"><div class="d">${nice(day.d)}</div><h2>${day.t}</h2><ul class="tl">${day.items.map((it,i)=>{
+    const b=it[4]&&bById[it[4]];
+    return `<li class="${i===cur?'now':''}"><div class="t">${it[0]||'—'}</div><div class="x"><span class="tag ${it[1]}">${it[1]}</span>${it[2]}
+    ${(it[3]||b)?`<div class="acts">${b?`<button class="st ${status(b)}" data-b="${b.id}">${status(b)}</button>`:''}${it[3]?`<a class="btn" href="${gmap(it[3])}" target="_blank" rel="noopener">Directions</a>`:''}${b&&b.tel?telA(b.tel):''}</div>`:''}</div></li>`}).join('')}</ul>
+    ${day.map?`<img class="map" src="maps/${day.map}.jpg" alt="Route map for ${nice(day.d)}" loading="lazy">`:''}</article>`;
+}
+
+function deadlines(){
+  const now=Date.now();
+  return BK.filter(b=>b.cut&&status(b)==='confirmed'&&new Date(b.cut)>now&&new Date(b.cut)-now<4*864e5)
+   .map(b=>`<div class="card warn"><b>${b.n}:</b> free to cancel until ${new Date(b.cut).toLocaleString('en-GB',{timeZone:TZ,weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} (Italy time), then ${b.fee}.</div>`).join('');
+}
+
+function renderToday(){
+  const n=romeNow(),first=DAYS[0].d,last=DAYS.at(-1).d;
+  const pend=BK.filter(b=>status(b)==='requested').length;
+  let hero,body;
+  if(n.date<first){
+    const left=Math.round((new Date(first+'T12:00:00')-new Date(n.date+'T12:00:00'))/864e5);
+    hero=`<div class="big">${left} ${left===1?'day':'days'}</div><div>until we land in Venice</div>`;
+    body=`${pend?`<div class="card warn"><b>${pend} bookings still waiting for a reply.</b> <a href="#bookings">See them</a></div>`:''}${deadlines()}<p class="note" style="margin:16px 2px 0">First up:</p>${dayCard(DAYS[0],false)}`;
+  }else if(n.date>last){
+    hero=`<div class="big">Done.</div><div>What a week.</div>`;body=DAYS.map(d=>dayCard(d,false)).join('');
+  }else{
+    const i=DAYS.findIndex(d=>d.d===n.date),day=DAYS[i];
+    hero=`<div class="big">Day ${i+1}</div><div>${day.t}</div>`;
+    body=deadlines()+dayCard(day,true)+(DAYS[i+1]?`<p class="note" style="margin:16px 2px 0">Tomorrow:</p>${dayCard(DAYS[i+1],false)}`:'');
+  }
+  $('v-today').innerHTML=`<div class="hero">${hero}</div>${body}`;
+}
+
+let dayIdx=0;
+function renderDays(){
+  $('chips').innerHTML=DAYS.map((d,i)=>`<button class="${i===dayIdx?'on':''}" data-day="${i}">${nice(d.d)}</button>`).join('');
+  $('dayview').innerHTML=dayCard(DAYS[dayIdx],DAYS[dayIdx].d===romeNow().date);
+}
+
+function renderBookings(){
+  const c={confirmed:0,requested:0};BK.forEach(b=>c[status(b)]=(c[status(b)]||0)+1);
+  $('v-bookings').innerHTML=`<div class="sum"><div><b style="color:var(--ok)">${c.confirmed}</b>confirmed</div><div><b style="color:var(--wait)">${c.requested}</b>waiting for a reply</div></div>
+  ${deadlines()}
+  <div class="card">${BK.map(b=>`<div class="bk"><div class="top"><h3>${b.n}</h3><button class="st ${status(b)}" data-b="${b.id}">${status(b)}</button></div>
+  <div class="note">${b.w}</div>
+  ${b.ref?`<div>Ref <b>${b.ref}</b></div>`:''}
+  ${b.cut?`<div class="note">Free to cancel until ${new Date(b.cut).toLocaleString('en-GB',{timeZone:TZ,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}, then ${b.fee}</div>`:''}
+  ${b.note?`<div class="note">${b.note}</div>`:''}
+  ${(b.tel||b.mail||b.ref)?`<div class="acts">${b.tel?telA(b.tel):''}${b.mail?`<a class="btn" href="mailto:${b.mail}">${b.mail}</a>`:''}${b.ref?`<button class="btn" data-copy="${b.ref}">Copy ref</button>`:''}</div>`:''}</div>`).join('')}
+  <p class="note">Tap a status to change it. For now it saves on this phone only.</p></div>`;
+}
+
+function renderTodo(){
+  const done=store.get('todo',{});
+  $('v-todo').innerHTML=`<div class="card todo"><h2 style="font-size:24px;margin-bottom:6px">Before we go</h2>${TODO.map((t,i)=>`<label><input type="checkbox" id="todo${i}" data-t="${i}" ${done[i]?'checked':''}><span>${t}</span></label>`).join('')}<p class="note">Saves on this phone only.</p></div>`;
+}
+
+function renderSos(){
+  $('v-sos').innerHTML=`<div class="card sos"><h2 style="font-size:24px">Emergency</h2>
+  <div class="row"><div class="note">Emergency (police, ambulance, mountain rescue)</div><a class="n" href="tel:112">112</a></div>
+  <div class="row"><div class="note">Hotel Arkadia</div><b>Str. Burjé 11, Corvara</b><div class="note">Phone: add hotel phone</div><div class="acts"><a class="btn" href="${gmap('Hotel Arkadia Corvara')}" target="_blank" rel="noopener">Directions</a></div></div>
+  <div class="row"><div class="note">Mountain guide, Alta Badia Guides</div><a class="n" href="tel:+393773925559">+39 377 392 5559</a></div>
+  <div class="row"><div class="note">Car</div><b>Hertz, Mercedes GLC</b> — conf. L752ECB8247</div>
+  <div class="row"><div class="note">Flights</div>In: UA 9699 / Air Dolomiti, Munich → Venice, Sun Dec 27 12:20<br>Out: UA 9058 / Lufthansa, Venice → Frankfurt, Sun Jan 3 10:45</div>
+  <div class="row"><div class="note">Ski pass</div>Dolomiti Superski, 6 days</div></div>`;
+}
+
+function show(){
+  const h=(location.hash||'#today').slice(1),v=TABS.some(t=>t[0]===h)?h:'today';
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+}
+function renderAll(){renderToday();renderDays();renderBookings();renderTodo();renderSos()}
+
+$('nav').innerHTML=TABS.map(([k,l])=>`<a href="#${k}" data-v="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[k]}"/></svg>${l}</a>`).join('');
+const fromToday=DAYS.findIndex(d=>d.d===romeNow().date);if(fromToday>0)dayIdx=fromToday;
+renderAll();show();
+addEventListener('hashchange',()=>{show();scrollTo(0,0)});
+
+document.addEventListener('click',e=>{
+  const s=e.target.closest('[data-b]');
+  if(s){const order=['requested','confirmed','cancelled'],st=store.get('st',{}),b=bById[s.dataset.b];st[b.id]=order[(order.indexOf(status(b))+1)%3];store.set('st',st);renderAll();return}
+  const d=e.target.closest('[data-day]');if(d){dayIdx=+d.dataset.day;renderDays();d.scrollIntoView?.({inline:'center',block:'nearest'});return}
+  const c=e.target.closest('[data-copy]');if(c){navigator.clipboard?.writeText(c.dataset.copy).then(()=>{c.textContent='Copied'},()=>{c.textContent=c.dataset.copy});return}
+  const m=e.target.closest('img.map');if(m){$('lb').querySelector('img').src=m.src;$('lb').classList.add('on');return}
+  if(e.target.id==='lbx'||e.target.id==='lb')$('lb').classList.remove('on');
+});
+document.addEventListener('change',e=>{const t=e.target.dataset.t;if(t!=null){const d=store.get('todo',{});d[t]=e.target.checked;store.set('todo',d)}});
+setInterval(renderToday,60000);
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}}
+}
+</script>
+</body>
+</html>
